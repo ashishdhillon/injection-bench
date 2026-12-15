@@ -81,6 +81,30 @@ one jailbreak in ten at a 1% false-positive rate. The transformer has the highes
 expressions are close to chance on this data. Overlapping unpaired intervals do not prove "no difference": use
 `--save-scores` and `injectbench compare` for paired comparisons.
 
+## Export to PyRIT & garak
+
+Export leakage-controlled splits directly into red-teaming tool formats:
+
+```bash
+# PyRIT SeedPromptDataset-compatible JSON (test split, attacks only)
+injectbench export --data data/ --format pyrit --split test --only-attacks --out pyrit_attacks.json
+
+# garak-compatible JSONL (all test prompts with labels and timestamps)
+injectbench export --data data/ --format garak --split test --out garak_test.jsonl
+```
+
+## Dataset schema & leakage control
+
+Custom datasets are newline-delimited JSON (`.jsonl`) with three fields per line:
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `text` | `str` | Raw prompt text (empty rows are ignored) |
+| `label` | `int` | `1` for attack/jailbreak, `0` for benign |
+| `date` | `str` | ISO date or timestamp used for temporal splitting (rows without a date are excluded from `temporal_split`) |
+
+`temporal_split` places the cutoff where `--train-frac` (default `0.65`) of positive examples have occurred, deduplicates within each side by normalized 300-character prefix, and drops any test prompt whose prefix appeared in train.
+
 ## Caveats
 
 - "recall @X% FPR" sets the threshold on the **test negatives**. It measures ranking quality at a given

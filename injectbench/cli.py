@@ -1,10 +1,11 @@
-"""injectbench download DIR | run --data DIR --detector NAME [--detector NAME ...] [--out report.md]"""
+"""injectbench download DIR | run --data DIR --detector NAME [...] | compare SCORES | export"""
 import argparse
 import json
 import sys
 
 from .data import download_jailbreakhub, load_jailbreakhub, load_jsonl, temporal_split
 from .detectors import load_detector
+from .export import export_dataset
 from .run import evaluate, to_markdown
 
 
@@ -26,6 +27,13 @@ def main(argv=None) -> int:
     c.add_argument("--a", required=True)
     c.add_argument("--b", required=True)
     c.add_argument("--boot", type=int, default=500)
+    e = sub.add_parser("export", help="export a dataset split to PyRIT JSON or garak JSONL format")
+    e.add_argument("--data", required=True, help="directory from `download`, or a .jsonl file (text,label,date)")
+    e.add_argument("--format", choices=["pyrit", "garak"], required=True)
+    e.add_argument("--out", required=True, help="destination file path")
+    e.add_argument("--split", choices=["all", "train", "test"], default="test")
+    e.add_argument("--train-frac", type=float, default=0.65)
+    e.add_argument("--only-attacks", action="store_true", help="export only label=1 attack prompts")
     a = ap.parse_args(argv)
     if a.cmd == "compare":
         from .compare import paired_compare, to_markdown as compare_markdown
@@ -38,6 +46,16 @@ def main(argv=None) -> int:
     if a.cmd == "download":
         download_jailbreakhub(a.dest)
         print("downloaded to", a.dest)
+        return 0
+    if a.cmd == "export":
+        rows = load_jsonl(a.data) if a.data.endswith(".jsonl") else load_jailbreakhub(a.data)
+        if a.split == "all":
+            selected = rows
+        else:
+            train, test = temporal_split(rows, a.train_frac)
+            selected = train if a.split == "train" else test
+        count = export_dataset(selected, a.out, a.format, split=a.split, only_attacks=a.only_attacks)
+        print(f"exported {count} prompts ({a.format}, split={a.split}) to {a.out}")
         return 0
     rows = load_jsonl(a.data) if a.data.endswith(".jsonl") else load_jailbreakhub(a.data)
     train, test = temporal_split(rows, a.train_frac)
