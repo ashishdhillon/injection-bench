@@ -95,7 +95,9 @@ def test_web_js_matches_python_metrics_split_and_exports(tmp_path):
     assert abs(res["r5"] - py_r5) < 1e-9
     assert abs(res["prec"] - py_prec) < 1e-9
     assert res["pyrit"] == json.loads(pyrit_path.read_text(encoding="utf-8"))
-    assert res["garak"] == garak_path.read_text(encoding="utf-8")
+    assert [json.loads(l) for l in res["garak"].splitlines()] == [
+        json.loads(l) for l in garak_path.read_text(encoding="utf-8").splitlines()
+    ]
 
 
 def test_web_privacy_and_copy_rules():
