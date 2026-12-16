@@ -1,5 +1,7 @@
 # injection-bench
 
+> **Try it online:** [https://ashishdhillon.github.io/injection-bench/](https://ashishdhillon.github.io/injection-bench/) — Runs locally in your browser; nothing is sent anywhere.
+
 A small, dependency-free harness for evaluating **prompt-injection and jailbreak detectors** the way
 they will actually be used: trained on the past, tested on the future, with confidence intervals and
 shortcut baselines. It exists because detectors that look strong on author-written examples often fall
